@@ -195,9 +195,12 @@ def owl(c):
         for x in (300, 330, 360):
             c.line(arc_pts(x + (y % 2) * 8, y, 9, 6, 20, 160, 8), 3, hexc('C9A57E'))
     # cozy cafe apron with a neck strap and a pocket
-    c.line(arc_pts(326, 520, 86, 60, 200, 340, 30), 9, APRON_D)
-    apron = smooth_closed([(262, 556), (390, 556), (408, 690), (380, 748), (272, 748), (244, 690)], 10)
+    for x0, x1 in ((298, 286), (354, 366)):
+        c.line([(x0, 556), (x1, 500)], 9, APRON_D)
+    apron = smooth_closed([(292, 550), (360, 550), (370, 596), (404, 640), (398, 712), (366, 752),
+                           (286, 752), (254, 712), (248, 640), (282, 596)], 10)
     am = c.fill(apron, linear((244, 0), (408, 0), APRON, APRON_D), clip=bm)
+    c.line(smooth_open([(292, 552), (360, 552)], 2), 4, hexc('8FBFA2'), alpha=0.8, clip=am)
     c.line([(232, 600), (420, 600)], 8, APRON_D, clip=bm)
     c.fill(rrect(296, 640, 356, 690, 10), APRON_D, clip=am)
     c.fill(ellipse(326, 660, 10, 14, rot=0.5), hexc('6E4630'))
