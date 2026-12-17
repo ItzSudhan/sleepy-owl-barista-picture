@@ -203,11 +203,14 @@ def owl(c):
     c.line(smooth_open([(292, 552), (360, 552)], 2), 4, hexc('8FBFA2'), alpha=0.8, clip=am)
     c.line([(232, 600), (420, 600)], 8, APRON_D, clip=bm)
     # a little bow where the apron strings tie at the side
-    c.fill(transform(ellipse(256, 600, 14, 8), rot=-20, ox=270, oy=600), APRON_D)
-    c.fill(transform(ellipse(284, 600, 14, 8), rot=-20, ox=270, oy=600), APRON_D)
-    c.line([(268, 604), (258, 628)], 5, APRON_D)
-    c.line([(272, 604), (280, 630)], 5, APRON_D)
-    c.fill(circle(270, 600, 6), APRON)
+    bow_dark = hexc('3E6550')
+    for lx, rot in ((-17, -0.35), (17, 0.35)):
+        c.fill(ellipse(262 + lx, 598, 19, 12, rot=rot), bow_dark)
+        c.fill(ellipse(262 + lx, 598, 13, 7, rot=rot), APRON)
+    for pts in ([(258, 604), (250, 618), (244, 630)], [(266, 604), (274, 618), (282, 628)]):
+        c.fill(lens(smooth_open(pts, 6), 10), bow_dark)
+    c.fill(circle(262, 599, 8), bow_dark)
+    c.fill(circle(262, 599, 5), APRON)
     c.fill(rrect(296, 640, 356, 690, 10), APRON_D, clip=am)
     c.fill(ellipse(326, 660, 10, 14, rot=0.5), hexc('6E4630'))
     c.line(arc_pts(332, 660, 7, 12, 110, 250, 8), 2.5, APRON_D)
@@ -227,6 +230,17 @@ def owl(c):
         pts = [(x + l * i / 12 * math.cos(t), y + l * i / 12 * math.sin(t)) for i in range(13)]
         c.fill(lens(pts, w), col)
     c.fill(ellipse(322, 410, 122, 112), radial(290, 360, 180, FEATHER_L, FEATHER), clip=hm)
+    # bed-head: a few feathers on the crown and cheeks that slept the wrong way
+    for (x, y, a, l, w) in ((290, 318, -140, 30, 12), (338, 312, -30, 34, 12),
+                            (316, 314, -88, 28, 10), (214, 380, -160, 22, 10)):
+        t = math.radians(a)
+        pts = [(x + l * i / 10 * math.cos(t), y + l * i / 10 * math.sin(t)) for i in range(11)]
+        c.fill(lens(pts, w), FEATHER_D)
+    # ruffled chest feathers poking out above the apron bib
+    for (x, y, a) in ((276, 540, -120), (372, 536, -60), (384, 560, -30)):
+        t = math.radians(a)
+        pts = [(x + 22 * i / 8 * math.cos(t), y + 22 * i / 8 * math.sin(t)) for i in range(9)]
+        c.fill(lens(pts, 10), FEATHER_L)
     # facial disc
     fm = c.fill([circle(280, 418, 64), circle(364, 418, 64)], FACE)
     # left eye: half-shut and very, very sleepy
@@ -241,8 +255,11 @@ def owl(c):
     em2 = c.fill(circle(366, 420, 38), radial(356, 410, 46, hexc('FFD45E'), hexc('E89A1E')))
     c.fill(circle(376, 434, 18), hexc('1A0F0A'), clip=em2)
     c.fill(circle(370, 428, 5), hexc('FFFFFF'), clip=em2)
-    c.fill(c.mask(circle(366, 420, 44)) and [(320, 372), (412, 372), (412, 392), (320, 392)],
-           FEATHER, clip=c.mask(circle(366, 420, 43)))
+    # a heavy, drooping upper lid: still watching the pour, only just
+    lid2 = [(318, 360), (414, 360)] + arc_pts(366, 392, 48, 16, 0, 180, 24)
+    lm2 = c.mask(circle(366, 420, 43))
+    c.fill(lid2, radial(366, 380, 60, hexc('C89A76'), FEATHER), clip=lm2)
+    c.line(arc_pts(366, 392, 46, 16, 8, 172, 24), 5, hexc('2B1A12'), clip=c.mask(circle(366, 420, 46)))
     c.line(arc_pts(366, 438, 34, 20, 30, 150, 12), 3, hexc('C9A07A'), alpha=0.8)
     c.line(arc_pts(280, 438, 34, 20, 30, 150, 12), 3, hexc('C9A07A'), alpha=0.8)
     # beak and blush
