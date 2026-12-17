@@ -202,6 +202,12 @@ def owl(c):
     am = c.fill(apron, linear((244, 0), (408, 0), APRON, APRON_D), clip=bm)
     c.line(smooth_open([(292, 552), (360, 552)], 2), 4, hexc('8FBFA2'), alpha=0.8, clip=am)
     c.line([(232, 600), (420, 600)], 8, APRON_D, clip=bm)
+    # a little bow where the apron strings tie at the side
+    c.fill(transform(ellipse(256, 600, 14, 8), rot=-20, ox=270, oy=600), APRON_D)
+    c.fill(transform(ellipse(284, 600, 14, 8), rot=-20, ox=270, oy=600), APRON_D)
+    c.line([(268, 604), (258, 628)], 5, APRON_D)
+    c.line([(272, 604), (280, 630)], 5, APRON_D)
+    c.fill(circle(270, 600, 6), APRON)
     c.fill(rrect(296, 640, 356, 690, 10), APRON_D, clip=am)
     c.fill(ellipse(326, 660, 10, 14, rot=0.5), hexc('6E4630'))
     c.line(arc_pts(332, 660, 7, 12, 110, 250, 8), 2.5, APRON_D)
