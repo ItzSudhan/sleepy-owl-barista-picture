@@ -76,8 +76,8 @@ def cafe(c):
 
 # -------------------------------------------------------------- the mug
 
-MUG_C = (610, 662)
-MUG_RX, MUG_RY = 176, 84
+MUG_C = (610, 652)
+MUG_RX, MUG_RY = 176, 102
 
 
 def mug(c):
@@ -122,7 +122,7 @@ def heart_pts():
 
 def latte_art(c, cm):
     cx, cy = MUG_C
-    hx, hy, sx, sy = cx + 12, cy - 4, 1.08, 0.54
+    hx, hy, sx, sy = cx - 8, cy - 4, 1.04, 0.66
     flat = heart_pts()
     heart = [(hx + x * sx, hy + y * sy) for x, y in flat]
     c.fill([(x + 2, y + 3) for x, y in heart], hexc('5E3418'), alpha=0.35, blur=4, clip=cm)
@@ -131,14 +131,15 @@ def latte_art(c, cm):
            hexc('FFFFFF'), alpha=0.7, blur=7, clip=cm)
     # the wobbly drag-line where the pour wandered on past the point
     tx, ty = hx + TIP[0] * sx, hy + TIP[1] * sy
-    tail = smooth_open([(tx - 2, ty - 2), (tx + 18, ty - 4), (tx + 32, ty - 14), (tx + 48, ty - 10)], 8)
+    tail = smooth_open([(tx - 2, ty - 2), (tx + 20, ty - 2), (tx + 36, ty - 14), (tx + 54, ty - 8),
+                        (tx + 66, ty - 18)], 8)
     c.line(tail, 6, FOAM, clip=cm)
-    return (tx + 48, ty - 10)
+    return (tx + 66, ty - 18)
 
 
 # ---------------------------------------------------------- the pitcher
 
-PITCHER_C = (556, 470)
+PITCHER_C = (570, 466)
 PITCHER_ROT = 38
 
 
@@ -232,11 +233,13 @@ def owl(c):
     c.line(arc_pts(366, 438, 34, 20, 30, 150, 12), 3, hexc('C9A07A'), alpha=0.8)
     c.line(arc_pts(280, 438, 34, 20, 30, 150, 12), 3, hexc('C9A07A'), alpha=0.8)
     # beak and blush
+    # beak, with the tip of a tongue poking out in deep concentration
+    c.fill(ellipse(334, 480, 7, 6, rot=0.4), hexc('F07F86'))
     c.fill(smooth_closed([(312, 452), (336, 452), (324, 480)], 4), hexc('E9A23B'))
     for x in (252, 396):
         c.fill(ellipse(x, 462, 20, 10), hexc('F2928A'), alpha=0.55, blur=6)
     # near wing reaching up to steady the pitcher
-    wing = smooth_closed([(410, 520), (452, 462), (496, 412), (520, 412), (512, 448), (474, 520),
+    wing = smooth_closed([(410, 520), (456, 458), (506, 408), (532, 406), (524, 444), (480, 520),
                           (440, 600), (408, 620)], 10)
     c.fill(wing, linear((400, 0), (520, 0), FEATHER, FEATHER_D))
     for k in range(3):
@@ -253,8 +256,8 @@ def zzz(c):
 
 def details(c):
     # steam curling up from the latte
-    for k, x in enumerate((700, 740)):
-        pts = [(x + 10 * math.sin(t / 6 + k * 2), 600 - t * 3) for t in range(0, 34)]
+    for k, x in enumerate((772, 806)):
+        pts = [(x + 10 * math.sin(t / 6 + k * 2), 580 - t * 3) for t in range(0, 34)]
         c.line(smooth_open(pts[::3], 6), 8, hexc('FFFFFF'), alpha=0.5, blur=3)
     # a few stray feathers drifting down
     for x, y, r in ((470, 300, 0.6), (180, 520, -0.4)):
