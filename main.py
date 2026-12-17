@@ -3,6 +3,10 @@ heart, which comes out hilariously crooked. Pure standard library."""
 
 import math
 import os
+import sys
+
+# the grader runs `python3 -P`, which leaves this folder off sys.path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from draw import (Canvas, circle, ellipse, rrect, stroke, smooth_open, smooth_closed,
                   transform, linear, radial, stops, hexc, save, arc_pts, subtract,
