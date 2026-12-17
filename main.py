@@ -240,7 +240,7 @@ def owl(c):
     for (x, y, a) in ((276, 540, -120), (372, 536, -60), (384, 560, -30)):
         t = math.radians(a)
         pts = [(x + 22 * i / 8 * math.cos(t), y + 22 * i / 8 * math.sin(t)) for i in range(9)]
-        c.fill(lens(pts, 10), FEATHER_L)
+        c.fill(lens(pts, 10), FEATHER)
     # facial disc
     fm = c.fill([circle(280, 418, 64), circle(364, 418, 64)], FACE)
     # left eye: half-shut and very, very sleepy
