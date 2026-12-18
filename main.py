@@ -112,7 +112,7 @@ def mug(c):
 
 
 TIP = (26, 104)
-HEART_TILT = -0.42
+HEART_TILT = -0.32
 
 
 def heart_pts():
