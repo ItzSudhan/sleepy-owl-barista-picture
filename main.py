@@ -111,34 +111,51 @@ def mug(c):
     return cm
 
 
-TIP = (40, 112)
+TIP = (26, 104)
+HEART_TILT = -0.42
 
 
 def heart_pts():
-    # a heart whose left half got all the milk and whose point wandered off:
-    # sharp at the notch and the tip, one huge lobe, one shy little one
-    notch = (6, -34)
-    left = smooth_open([notch, (-14, -72), (-60, -92), (-104, -70), (-118, -24),
-                        (-96, 24), (-44, 66), TIP], 10)
-    right = smooth_open([TIP, (38, 66), (58, 26), (70, -10), (62, -44), (38, -58), (18, -52), notch], 10)
+    # a heart whose left half got all the milk and whose right half ran short:
+    # one huge proud lobe, one small droopy one, the point skidding off sideways
+    notch = (2, -36)
+    left = smooth_open([notch, (-14, -80), (-62, -106), (-114, -88), (-134, -38),
+                        (-114, 18), (-62, 62), (-12, 88), TIP], 10)
+    right = smooth_open([TIP, (36, 72), (52, 36), (68, 6), (74, -22), (64, -48), (42, -60),
+                         (18, -56), notch], 10)
     return left + right[1:-1]
+
+
+def tilt(p):
+    ca, sa = math.cos(HEART_TILT), math.sin(HEART_TILT)
+    return (p[0] * ca - p[1] * sa, p[0] * sa + p[1] * ca)
 
 
 def latte_art(c, cm):
     cx, cy = MUG_C
-    hx, hy, sx, sy = cx - 8, cy - 4, 1.04, 0.66
-    flat = heart_pts()
+    hx, hy, sx, sy = cx - 16, cy - 2, 0.95, 0.66
+    flat = [tilt(p) for p in heart_pts()]
     heart = [(hx + x * sx, hy + y * sy) for x, y in flat]
     c.fill([(x + 2, y + 3) for x, y in heart], hexc('5E3418'), alpha=0.35, blur=4, clip=cm)
     c.fill(heart, FOAM, clip=cm)
     c.fill([(hx + (x * 0.62 - 20) * sx, hy + (y * 0.62 - 8) * sy) for x, y in flat],
            hexc('FFFFFF'), alpha=0.7, blur=7, clip=cm)
-    # the wobbly drag-line where the pour wandered on past the point
-    tx, ty = hx + TIP[0] * sx, hy + TIP[1] * sy
-    tail = smooth_open([(tx - 2, ty - 2), (tx + 20, ty - 2), (tx + 36, ty - 14), (tx + 54, ty - 8),
-                        (tx + 66, ty - 18)], 8)
-    c.line(tail, 6, FOAM, clip=cm)
-    return (tx + 66, ty - 18)
+    # the pour wandered on past the point and slopped right over the rim
+    tp = tilt(TIP)
+    tx, ty = hx + tp[0] * sx, hy + tp[1] * sy
+    tail = smooth_open([(tx - 2, ty - 4), (tx + 22, ty + 2), (tx + 40, ty - 8), (tx + 62, ty + 4),
+                        (tx + 84, ty + 10), (tx + 100, ty + 26)], 8)
+    c.line(tail, 9, FOAM)
+    # a couple of stray foam blobs that splashed off the pour
+    for x, y, r in ((tx + 52, ty - 30, 6), (tx + 74, ty - 22, 4), (hx - 150, hy - 18, 5)):
+        c.fill(ellipse(x, y, r * 1.3, r * 0.8), FOAM, clip=cm)
+    # and a milk drip running down the outside of the mug
+    dx, dy = tx + 100, ty + 26
+    drip = smooth_closed([(dx - 9, dy - 4), (dx + 9, dy - 4), (dx + 8, dy + 40), (dx + 13, dy + 58),
+                          (dx + 2, dy + 70), (dx - 9, dy + 58), (dx - 6, dy + 40)], 8)
+    c.fill(drip, FOAM)
+    c.fill(ellipse(dx - 2, dy + 56, 3, 6), hexc('FFFFFF'), alpha=0.9)
+    return (tx + 24, ty)
 
 
 # ---------------------------------------------------------- the pitcher
@@ -247,20 +264,22 @@ def owl(c):
     c.fill(circle(280, 420, 42), hexc('2B1A12'))
     em = c.fill(circle(280, 420, 38), radial(270, 412, 46, hexc('FFD45E'), hexc('E89A1E')))
     c.fill(circle(284, 428, 16), hexc('1A0F0A'), clip=em)
-    lid = [(230, 370), (330, 370), (330, 424), (230, 424)]
+    # the lid has slid nearly all the way down, drooping at the outer corner
+    lid = [(230, 370), (330, 370), (330, 436), (230, 444)]
     c.fill(lid, radial(280, 390, 60, hexc('C89A76'), FEATHER), clip=c.mask(circle(280, 420, 43)))
-    c.line([(238, 424), (322, 424)], 6, hexc('2B1A12'))
-    # right eye: open, focused on the pour, but with tired bags
-    c.fill(circle(366, 420, 42), hexc('2B1A12'))
-    em2 = c.fill(circle(366, 420, 38), radial(356, 410, 46, hexc('FFD45E'), hexc('E89A1E')))
-    c.fill(circle(376, 434, 18), hexc('1A0F0A'), clip=em2)
-    c.fill(circle(370, 428, 5), hexc('FFFFFF'), clip=em2)
-    # a heavy, drooping upper lid: still watching the pour, only just
-    lid2 = [(318, 360), (414, 360)] + arc_pts(366, 392, 48, 16, 0, 180, 24)
-    lm2 = c.mask(circle(366, 420, 43))
-    c.fill(lid2, radial(366, 380, 60, hexc('C89A76'), FEATHER), clip=lm2)
-    c.line(arc_pts(366, 392, 46, 16, 8, 172, 24), 5, hexc('2B1A12'), clip=c.mask(circle(366, 420, 46)))
-    c.line(arc_pts(366, 438, 34, 20, 30, 150, 12), 3, hexc('C9A07A'), alpha=0.8)
+    c.line(smooth_open([(238, 446), (262, 441), (296, 436), (322, 432)], 6), 7, hexc('2B1A12'))
+    for x0, y0, x1, y1 in ((244, 448, 236, 458), (262, 444, 258, 456), (282, 441, 280, 453)):
+        c.line([(x0, y0), (x1, y1)], 3.5, hexc('2B1A12'))
+    # right eye: wide open, round and earnestly locked on the pour
+    c.fill(circle(368, 418, 47), hexc('2B1A12'))
+    em2 = c.fill(circle(368, 418, 43), radial(358, 406, 52, hexc('FFE07A'), hexc('E89A1E')))
+    c.fill(circle(378, 430, 22), hexc('1A0F0A'), clip=em2)
+    c.fill(circle(370, 420, 8), hexc('FFFFFF'), clip=em2)
+    c.fill(circle(388, 440, 3.5), hexc('FFFFFF'), clip=em2)
+    c.line(arc_pts(366, 442, 34, 20, 30, 150, 12), 3, hexc('C9A07A'), alpha=0.8)
+    # a bead of sweat: this is very important work
+    c.fill(smooth_closed([(452, 352), (462, 374), (460, 388), (446, 390), (442, 376)], 8), hexc('9FD3EC'))
+    c.fill(ellipse(449, 378, 3, 6), hexc('FFFFFF'), alpha=0.9)
     c.line(arc_pts(280, 438, 34, 20, 30, 150, 12), 3, hexc('C9A07A'), alpha=0.8)
     # beak and blush
     # beak, with the tip of a tongue poking out in deep concentration
@@ -290,11 +309,26 @@ def details(c):
         pts = [(x + 10 * math.sin(t / 6 + k * 2), 580 - t * 3) for t in range(0, 34)]
         c.line(smooth_open(pts[::3], 6), 8, hexc('FFFFFF'), alpha=0.5, blur=3)
     # a few stray feathers drifting down
-    for x, y, r in ((470, 300, 0.6), (180, 520, -0.4)):
+    for x, y, r in ((128, 420, 0.6), (180, 560, -0.4)):
         f = ellipse(x, y, 8, 20, rot=r)
         c.fill(f, FEATHER_L)
         c.line([(x - 12 * math.sin(-r), y - 22 * math.cos(r)), (x + 12 * math.sin(-r), y + 22 * math.cos(r))],
                2, FEATHER_D)
+
+
+def bubble(c):
+    # the owl's deadpan verdict on its own crooked heart
+    ink = hexc('5A3A26')
+    box = rrect(440, 132, 824, 236, 46)
+    tail = smooth_closed([(510, 226), (560, 226), (470, 300)], 4)
+    c.fill(ellipse(636, 248, 170, 18), hexc('8E5D3B'), alpha=0.18, blur=12)
+    c.fill([box, tail], ink)
+    c.fill(rrect(446, 138, 818, 230, 41), CREAM)
+    c.fill(smooth_closed([(516, 222), (554, 222), (478, 290)], 4), CREAM)
+    cs = []
+    for pl in text_strokes('NAILED IT.', 632, 164, 40, align='center'):
+        cs += stroke(pl, 7)
+    c.fill(cs, ink)
 
 
 def main():
@@ -309,6 +343,7 @@ def main():
     milk_stream(c, spout, end)
     zzz(c)
     details(c)
+    bubble(c)
     size = save(c, os.path.join(out, 'entry.png'))
     print('wrote entry.png', size, 'bytes')
 
